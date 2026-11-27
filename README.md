@@ -6,9 +6,9 @@ A production-ready Model Context Protocol (MCP) server that provides secure, rea
 
 Get up and running in 5 minutes:
 
-1. **Prerequisites**: Docker Desktop, Cursor IDE, and access to a Trino server
-2. **Build**: `docker build -t trino-mcp-server:latest .`
-3. **Configure**: Add MCP server to Cursor configuration
+1. **Prerequisites**: Cursor IDE, access to a Trino server, and either Docker **or** Python 3.11+
+2. **Run**: Build the Docker image, **or** install deps with `pip install -r requirements.txt` (see [Local Python](#local-python-without-docker))
+3. **Configure**: Add the MCP server to Cursor (`mcp.json`) — Docker, plain Python, or `uv`
 4. **Test**: Ask Cursor to "show me all catalogs in Trino"
 
 See [Installation](#installation) for detailed platform-specific instructions.
@@ -62,9 +62,9 @@ See [Installation](#installation) for detailed platform-specific instructions.
 
 Before you begin, ensure you have:
 
-1. **Docker Desktop** installed and running
-   - [Download Docker Desktop](https://www.docker.com/products/docker-desktop/)
-   - Verify installation: `docker --version`
+1. **Docker Desktop** *or* **Python 3.11+**
+   - Docker: [Download Docker Desktop](https://www.docker.com/products/docker-desktop/) — verify with `docker --version`
+   - Python (no Docker): `python3 --version`, then `pip install -r requirements.txt` (see [Local Python](#local-python-without-docker))
 
 2. **Cursor IDE** installed
    - [Download Cursor](https://cursor.sh/)
@@ -345,6 +345,83 @@ Then use this configuration:
 }
 ```
 
+#### Local Python (without Docker)
+
+You can run the MCP server directly with Python instead of Docker. Install dependencies once, then point Cursor at `trino_server.py`.
+
+**1. Install dependencies**
+
+```bash
+cd /path/to/trino-mcp-server
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**2. Cursor `mcp.json` — plain Python**
+
+Replace `/path/to/trino-mcp-server` with your clone path (and use the venv’s `python` if you prefer not to activate it globally):
+
+```json
+{
+  "mcpServers": {
+    "trino": {
+      "command": "/path/to/trino-mcp-server/.venv/bin/python",
+      "args": [
+        "/path/to/trino-mcp-server/trino_server.py"
+      ],
+      "env": {
+        "TRINO_HOST": "your-trino-host",
+        "TRINO_PORT": "443",
+        "TRINO_USER": "your-user",
+        "TRINO_PASSWORD": "your-password",
+        "TRINO_USE_HTTPS": "true"
+      }
+    }
+  }
+}
+```
+
+On Windows, use the venv interpreter path like:
+
+```text
+C:\\path\\to\\trino-mcp-server\\.venv\\Scripts\\python.exe
+```
+
+**Optional: same setup with `uv`**
+
+If you use [uv](https://github.com/astral-sh/uv), you can skip creating a venv and let `uv` install deps on the fly:
+
+```json
+{
+  "mcpServers": {
+    "trino": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--no-project",
+        "--python",
+        "3.11",
+        "--with-requirements",
+        "/path/to/trino-mcp-server/requirements.txt",
+        "--with",
+        "mcp[cli]<2",
+        "python",
+        "/path/to/trino-mcp-server/trino_server.py"
+      ],
+      "env": {
+        "TRINO_HOST": "your-trino-host",
+        "TRINO_PORT": "443",
+        "TRINO_USER": "your-user",
+        "TRINO_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
+
+Use the full path to `uv` if it is not on Cursor’s `PATH` (for example `/opt/homebrew/bin/uv` on Apple Silicon macOS). Plain Python (above) works the same way without `uv`.
+
 ### Verifying the Connection
 
 1. **Check MCP Server Status**
@@ -374,7 +451,7 @@ Then use this configuration:
 | `TRINO_PASSWORD` | No | - | Password for authentication (if required) |
 | `TRINO_USE_HTTPS` | No | `false` | Use HTTPS instead of HTTP |
 | `LOG_LEVEL` | No | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
-| `PII_MASKING_ENABLED` | No | `false` | Enable PII masking to redact sensitive data |
+| `PII_MASKING_ENABLED` | No | `true` | Enable PII masking to redact sensitive data |
 | `PII_MASK_STYLE` | No | `partial` | Masking style: `full` or `partial` |
 | `PII_MASKED_COLUMNS` | No | - | Additional column names to always mask (comma-separated) |
 | `PII_ALLOWED_COLUMNS` | No | - | Column names to never mask (comma-separated, overrides auto-detection) |

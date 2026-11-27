@@ -177,7 +177,7 @@ def validate_query(query: str) -> bool:
         r'\bINSERT\s+INTO\b',
         r'\bUPDATE\s+\w+\s+SET\b',
         r'\bDELETE\s+FROM\b',
-        r'\bCREATE\s+(TABLE|VIEW|SCHEMA|DATABASE)\b',
+        r'(?<!SHOW ) \bCREATE\s+(TABLE|VIEW|SCHEMA|DATABASE)\b',
         r'\bDROP\s+(TABLE|VIEW|SCHEMA|DATABASE)\b',
         r'\bALTER\s+(TABLE|VIEW|SCHEMA|DATABASE)\b',
         r'\bMERGE\s+INTO\b',
@@ -215,17 +215,17 @@ def validate_query(query: str) -> bool:
 # Known PII column name patterns (case-insensitive matching)
 PII_COLUMN_PATTERNS = {
     'email': ['email', 'e_mail', 'email_address', 'gmail', 'mail_id', 'emailid', 'user_email', 'customer_email'],
-    'phone': ['phone', 'mobile', 'cell', 'telephone', 'contact_number', 'phone_number', 'phoneno', 'mobileno', 
+    'phone': ['phone', 'mobile', 'telephone', 'contact_number', 'phone_number', 'phoneno', 'mobileno', 
               'contact_no', 'tel', 'fax', 'whatsapp'],
-    'address': ['address', 'street', 'city', 'state', 'zip', 'zipcode', 'postal', 'pincode', 'postal_code',
+    'address': ['address', 'street', 'zip', 'zipcode', 'postal', 'pincode', 'postal_code',
                 'addr', 'locality', 'landmark', 'house_no', 'flat_no', 'building', 'apartment'],
     'identity': ['ssn', 'social_security', 'pan', 'pan_number', 'aadhaar', 'aadhar', 'aadhaar_number',
                  'passport', 'passport_number', 'license_number', 'driving_license', 'voter_id', 'ration_card'],
-    'financial': ['credit_card', 'card_number', 'bank_account', 'account_number', 'ifsc', 'ifsc_code',
+    'financial': ['credit_card', 'card_number', 'bank_account', 'account_number', 'ifsc', 'ifsc_code', 'grn'
                   'cvv', 'card_cvv', 'upi', 'upi_id', 'vpa'],
-    'personal': ['first_name', 'last_name', 'full_name', 'name', 'dob', 'date_of_birth', 'birth_date',
+    'personal': ['first_name', 'last_name', 'full_name', 'dob', 'date_of_birth', 'birth_date',
                  'father_name', 'mother_name', 'spouse_name'],
-    'network': ['ip_address', 'ip', 'mac_address', 'mac', 'device_id', 'imei'],
+    'network': ['ip_address', 'ip', 'mac_address', 'mac'],
 }
 
 
